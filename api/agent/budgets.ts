@@ -19,7 +19,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // 解析 year / month 參數，預設取台北時區的當前年月
-  const nowTaipei = new Date(new Date().toLocaleString('en-CA', { timeZone: 'Asia/Taipei' }));
+  const [taipeiYear, taipeiMonth] = new Date()
+    .toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }) // YYYY-MM-DD
+    .split('-')
+    .map(Number);
   const monthParam = req.query.month as string | undefined;
   const yearParam = req.query.year as string | undefined;
 
@@ -36,8 +39,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     monthIndex = m - 1;
   } else {
     const parsedYear = yearParam ? parseInt(yearParam, 10) : NaN;
-    year = !yearParam || isNaN(parsedYear) ? nowTaipei.getFullYear() : parsedYear;
-    monthIndex = nowTaipei.getMonth();
+    year = !yearParam || isNaN(parsedYear) ? taipeiYear : parsedYear;
+    monthIndex = taipeiMonth - 1;
   }
 
   const monthLabel = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;

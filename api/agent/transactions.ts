@@ -20,11 +20,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // 日期參數處理，預設當月 1 號至今（以台北時區為基準）
-  const nowTaipei = new Date(new Date().toLocaleString('en-CA', { timeZone: 'Asia/Taipei' }));
-  const defaultStart = new Date(nowTaipei.getFullYear(), nowTaipei.getMonth(), 1);
+  const todayTaipei = formatDate(new Date()); // YYYY-MM-DD
+  const defaultStart = `${todayTaipei.slice(0, 8)}01`;
 
-  const startDateStr = (req.query.startDate as string) ?? formatDate(defaultStart);
-  const endDateStr = (req.query.endDate as string) ?? formatDate(nowTaipei);
+  const startDateStr = (req.query.startDate as string) ?? defaultStart;
+  const endDateStr = (req.query.endDate as string) ?? todayTaipei;
 
   const startTimestamp = Timestamp.fromDate(new Date(`${startDateStr}T00:00:00+08:00`));
   const endTimestamp = Timestamp.fromDate(new Date(`${endDateStr}T23:59:59+08:00`));

@@ -42,12 +42,12 @@ const Login: React.FC = () => {
                 <div className="text-center mb-10">
                     <div className="w-24 h-24 bg-white rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-lg shadow-blue-100 overflow-hidden border border-gray-100 p-2">
                         <img
-                            src="/logo.png"
-                            alt="A+ 記帳"
+                            src="/icon-512.png"
+                            alt="TallyLite"
                             className="w-full h-full object-contain"
                         />
                     </div>
-                    <h1 className="text-3xl font-black text-gray-900 mb-3 tracking-tight">A+ 記帳</h1>
+                    <h1 className="text-3xl font-black text-gray-900 mb-3 tracking-tight">TallyLite</h1>
                     <p className="text-gray-400 text-sm font-medium">記錄生活的每一份收支</p>
                 </div>
 

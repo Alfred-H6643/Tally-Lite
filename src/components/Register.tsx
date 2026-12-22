@@ -69,8 +69,8 @@ const Register: React.FC<RegisterProps> = ({ onSwitchToLogin }) => {
                 <div className="text-center mb-10">
                     <div className="w-24 h-24 bg-white rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-lg shadow-blue-100 overflow-hidden border border-gray-100 p-2">
                         <img
-                            src="/logo.png"
-                            alt="A+ 記帳"
+                            src="/icon-512.png"
+                            alt="TallyLite"
                             className="w-full h-full object-contain"
                         />
                     </div>

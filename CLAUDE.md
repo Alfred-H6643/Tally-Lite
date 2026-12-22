@@ -14,7 +14,7 @@ Alfred 的記帳 web app，產品名 TallyLite；GitHub `Alfred-H6643/Tally-Lite
 - 自建 OAuth（授權碼＋PKCE、DCR）：`api/oauth/*`、`api/_utils/oauth.ts`；`.well-known` 兩個路徑由 `vercel.json` 改寫過去。授權頁是前端 `/connect`（`src/components/ConnectClaude.tsx`），用原本的 Firebase 帳密登入
 - Firestore 頂層 collection `mcpOAuthClients`／`mcpOAuthCodes`／`mcpOAuthTokens`，只存雜湊；access token 1 小時、refresh token 30 天且每次輪替
 - 總開關：Vercel 環境變數 `MCP_ENABLED=true` 才啟用，否則全部回 404。要切斷 Claude 的存取：關開關，或清空 `mcpOAuthTokens`
-- 連接器網址填 `https://<正式網域>/api/mcp`
+- 連接器網址填 `https://tally-lite.vercel.app/api/mcp`
 
 ## 已知的資料問題（他知情，沒有要求處理）
 

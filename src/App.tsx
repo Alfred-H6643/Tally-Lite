@@ -6,6 +6,7 @@ import Dashboard from './components/Dashboard';
 import AddTransaction from './components/AddTransaction';
 import BottomNavigation from './components/BottomNavigation';
 import Login from './components/Login';
+import ConnectClaude from './components/ConnectClaude';
 import { AnimatePresence } from 'framer-motion';
 import { useFirebaseAuth } from './hooks/useFirebaseAuth';
 import { useAppContext } from './context/AppContext';
@@ -109,6 +110,11 @@ const App: React.FC = () => {
 
   if (!user) {
     return <Login />;
+  }
+
+  // Claude 連接器授權頁：登入後留在同一個網址，不進入一般畫面
+  if (window.location.pathname === '/connect') {
+    return <ConnectClaude />;
   }
 
   return (

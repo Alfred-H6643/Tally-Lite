@@ -24,6 +24,15 @@ async function loadNameMaps(userId: string) {
   return { categoryMap, subcategoryMap };
 }
 
+async function loadTagMap(userId: string) {
+  const snap = await adminDb.collection(`users/${userId}/projectTags`).get();
+  const tagMap: Record<string, string> = {};
+  snap.forEach(doc => {
+    tagMap[doc.id] = doc.data().name ?? doc.id;
+  });
+  return tagMap;
+}
+
 export interface TransactionQuery {
   startDate?: string; // YYYY-MM-DD，預設當月 1 號（台北）
   endDate?: string; // YYYY-MM-DD，預設今天（台北）
@@ -51,9 +60,10 @@ export async function getTransactions(userId: string, q: TransactionQuery) {
     txQuery = txQuery.limit(q.limit);
   }
 
-  const [txSnap, { categoryMap, subcategoryMap }] = await Promise.all([
+  const [txSnap, { categoryMap, subcategoryMap }, tagMap] = await Promise.all([
     txQuery.get(),
     loadNameMaps(userId),
+    loadTagMap(userId),
   ]);
 
   const totalExpense: Record<string, number> = {};
@@ -75,6 +85,8 @@ export async function getTransactions(userId: string, q: TransactionQuery) {
       category: categoryMap[d.categoryId] ?? d.categoryId ?? '',
       subcategory: subcategoryMap[d.subcategoryId] ?? d.subcategoryId ?? '',
       note: d.note ?? '',
+      // 專案標籤名稱；已刪除的標籤查不到名稱，略過
+      tags: (Array.isArray(d.tags) ? d.tags : []).map((id: string) => tagMap[id]).filter(Boolean),
     };
   });
 

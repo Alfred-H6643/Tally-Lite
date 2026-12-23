@@ -29,7 +29,7 @@ function buildServer(userId: string): McpServer {
     {
       title: '查詢記帳交易',
       description:
-        '讀取 TallyLite 記帳的收支明細（唯讀）。日期以台北時區計。不給日期時預設本月 1 號到今天。回傳 summary（期間、各幣別支出與收入合計、筆數）與 data（每筆的日期、類型 expense/income、金額、幣別、分類、子分類、備註），依日期新到舊排序。',
+        '讀取 TallyLite 記帳的收支明細（唯讀）。日期以台北時區計。不給日期時預設本月 1 號到今天。回傳 summary（期間、各幣別支出與收入合計、筆數）與 data（每筆的日期、類型 expense/income、金額、幣別、分類、子分類、備註、專案標籤 tags（名稱陣列，沒有標籤為空陣列）），依日期新到舊排序。',
       inputSchema: transactionsInput,
       annotations: { readOnlyHint: true },
     },

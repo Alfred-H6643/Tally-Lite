@@ -54,18 +54,16 @@ const BatchReclassify: React.FC = () => {
 
         let filtered: Transaction[];
         try {
-            filtered = await fetchTransactionsInRange(user.uid, startDate, endDate);
+            filtered = await fetchTransactionsInRange(user.uid, startDate, endDate, {
+                categoryId: selectedCategoryId,
+                tagId: selectedProjectTagId
+            });
         } catch (error) {
             console.error('Batch reclassify search failed:', error);
             setSearchError(`搜尋失敗，請確認網路連線: ${getErrorMessage(error)}`);
             return;
         } finally {
             setIsSearching(false);
-        }
-
-        // Category filter
-        if (selectedCategoryId) {
-            filtered = filtered.filter(t => t.categoryId === selectedCategoryId);
         }
 
         // Subcategory filter
@@ -88,11 +86,6 @@ const BatchReclassify: React.FC = () => {
                 // Normal subcategory filtering
                 filtered = filtered.filter(t => t.subcategoryId === selectedSubcategoryId);
             }
-        }
-
-        // Project tag filter
-        if (selectedProjectTagId) {
-            filtered = filtered.filter(t => t.tags && t.tags.includes(selectedProjectTagId));
         }
 
         setSearchResults(filtered);

@@ -317,6 +317,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
                 await batch.commit();
             } catch (error) {
                 console.error('Error committing batch delete:', error);
+                throw error; // 交給畫面顯示失敗，不能當成功
             }
         }
     };
@@ -343,6 +344,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
                 await batch.commit();
             } catch (error) {
                 console.error('Error committing batch update:', error);
+                throw error; // 交給畫面顯示失敗，不能當成功
             }
         }
     };

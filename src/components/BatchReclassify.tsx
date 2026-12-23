@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
+import { useFirebaseAuth } from '../hooks/useFirebaseAuth';
+import { fetchTransactionsInRange } from '../services/transactionRange';
+import { getErrorMessage } from '../utils/errors';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import type { Transaction } from '../types';
@@ -9,7 +12,8 @@ import ConfirmDialog from './ConfirmDialog';
 
 const BatchReclassify: React.FC = () => {
     const navigate = useNavigate();
-    const { transactions, categories, subcategories, projectTags, batchUpdateTransactions } = useAppContext();
+    const { user } = useFirebaseAuth();
+    const { categories, subcategories, projectTags, batchUpdateTransactions } = useAppContext();
 
     // Search filters
     const [startDate, setStartDate] = useState('');
@@ -21,6 +25,8 @@ const BatchReclassify: React.FC = () => {
     // Results state
     const [searchResults, setSearchResults] = useState<Transaction[]>([]);
     const [hasSearched, setHasSearched] = useState(false);
+    const [isSearching, setIsSearching] = useState(false);
+    const [searchError, setSearchError] = useState('');
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
     // Execution state
@@ -37,18 +43,24 @@ const BatchReclassify: React.FC = () => {
         return subcategories.filter(s => s.parentId === selectedCategoryId);
     }, [selectedCategoryId, subcategories]);
 
-    const handleSearch = () => {
-        let filtered = [...transactions];
+    const handleSearch = async () => {
+        if (!user || isSearching) return;
 
-        // Date range filter
-        if (startDate) {
-            const start = new Date(startDate);
-            filtered = filtered.filter(t => new Date(t.date) >= start);
-        }
-        if (endDate) {
-            const end = new Date(endDate);
-            end.setHours(23, 59, 59, 999);
-            filtered = filtered.filter(t => new Date(t.date) <= end);
+        setIsSearching(true);
+        setSearchError('');
+        setHasSearched(false);
+        setSearchResults([]);
+        setSelectedIds(new Set());
+
+        let filtered: Transaction[];
+        try {
+            filtered = await fetchTransactionsInRange(user.uid, startDate, endDate);
+        } catch (error) {
+            console.error('Batch reclassify search failed:', error);
+            setSearchError(`搜尋失敗，請確認網路連線: ${getErrorMessage(error)}`);
+            return;
+        } finally {
+            setIsSearching(false);
         }
 
         // Category filter
@@ -85,7 +97,6 @@ const BatchReclassify: React.FC = () => {
 
         setSearchResults(filtered);
         setHasSearched(true);
-        setSelectedIds(new Set());
     };
 
     const toggleSelect = (id: string) => {
@@ -235,10 +246,14 @@ const BatchReclassify: React.FC = () => {
                     {/* Search Button */}
                     <button
                         onClick={handleSearch}
-                        className="w-full py-3 bg-blue-500 text-white font-bold rounded-lg hover:bg-blue-600 active:scale-[0.98] transition-all"
+                        disabled={isSearching}
+                        className="w-full py-3 bg-blue-500 text-white font-bold rounded-lg hover:bg-blue-600 active:scale-[0.98] transition-all disabled:opacity-60"
                     >
-                        搜尋
+                        {isSearching ? '搜尋中...' : '搜尋'}
                     </button>
+                    {searchError && (
+                        <div className="mt-3 p-3 text-sm rounded-lg bg-red-50 text-red-600">{searchError}</div>
+                    )}
                 </div>
 
                 {/* Results Section */}
@@ -298,7 +313,7 @@ const BatchReclassify: React.FC = () => {
                                                         {(!subcategory || subcategory.name === '未分類') ? category?.name : subcategory.name}
                                                     </span>
                                                     <span className="text-xs text-gray-400">
-                                                        {format(new Date(t.date), 'MM/dd')}
+                                                        {format(new Date(t.date), 'yyyy/MM/dd')}
                                                     </span>
                                                 </div>
                                                 {t.note && (
